@@ -1,5 +1,12 @@
 # GitHub 정본 · 새 데이터 AWS 배포
 
+## 운영 변경 확인 절차 (2026-12-13)
+
+- 일반 앱 변경은 PR 검사를 거쳐 `main`에 병합한다. [AWS release candidate](https://github.com/P-GISE/focusai/actions/workflows/aws-release.yml)가 성공하면 [FocusAI verified event deploy](https://github.com/P-GISE/focusai/actions/workflows/deploy-event.yml)가 해당 SHA를 검증한다.
+- 배포 담당자는 GitHub 실행 SHA, 서버 배포 기록, 실행 이미지의 revision을 대조한다. 앱 상태 응답에서 MariaDB 연결도 확인한다.
+- 재부팅 후에는 영구 설치 잠금 파일과 배포 잠금 파일의 등록된 식별자가 유지됐는지 확인한다. 잠금을 임의로 다시 만들지 않는다.
+- 다른 앱의 교체와 겹치거나 미완료 표시가 남았다면 이전 환경·이미지·DB 연결을 대조한 뒤 복구한다. 보호 경로 변경은 별도 검토한다.
+
 ## 2026-10-26 배포기 신호 처리 소스 동기화
 
 운영에 이미 적용한 신호 구분 보완을 제품 helper에도 반영했다. TERM/INT는 건강 검사 재시도에 삼켜지지 않고 실제 release 롤백으로 전달된다. 이전 환경·이미지·deployed.json을 복원하고 in-progress 표시를 유지해 다음 자동 실행을 막으며, 일반 일시 오류는 기존 재시도를 유지한다. 로컬 기존 소스에서 신호2개 실패를 재현한 뒤 배포기 전체19개 검사를 통과했다. DB·Compose·unit·timer는 변경하지 않았다.
